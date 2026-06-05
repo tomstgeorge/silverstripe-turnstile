@@ -65,8 +65,17 @@ class TurnstileField extends FormField
     private static $default_theme = 'light';
 
     /**
+     * Render mode for the Turnstile widget, set to "explicit" to use
+     * turnstile.render() manually via an onload callback.
+     * @config WebbuildersGroup\Turnstile\Forms\TurnstileField.render_mode
+     * @var string|null
+     */
+    private static $render_mode = null;
+
+    /**
      * Onload callback to be called when the JS for Turnstile is loaded
-     * @var string
+     * @config WebbuildersGroup\Turnstile\Forms\TurnstileField.js_onload_callback
+     * @var string|null
      */
     private static $js_onload_callback = null;
 
@@ -112,14 +121,20 @@ class TurnstileField extends FormField
 
 
         if (!$this->config()->disable_js) {
-            Requirements::javascript(
-                'https://challenges.cloudflare.com/turnstile/v0/api.js?'
-                    . ($this->config()->js_onload_callback ? 'onload=' . $this->config()->js_onload_callback : ''),
-                [
+            $scriptUrl = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+            $queryParams = array_filter([
+                'render' => $this->config()->render_mode === 'explicit' ? 'explicit' : null,
+                'onload' => $this->config()->js_onload_callback,
+            ]);
+
+            if ($queryParams) {
+                $scriptUrl .= '?' . http_build_query($queryParams, '', '&');
+            }
+
+            Requirements::javascript($scriptUrl, [
                 'async' => true,
                 'defer' => true,
-            ]
-            );
+            ]);
         }
 
         return parent::Field($properties);
@@ -134,7 +149,7 @@ class TurnstileField extends FormField
         return array_merge(
             parent::getAttributes(),
             [
-                'class' => ($this->config()->disable_js || $this->config()->js_onload_callback) ? 'js-turnstile' : 'cf-turnstile',
+                'class' => ($this->config()->disable_js || $this->config()->render_mode === 'explicit') ? 'js-turnstile' : 'cf-turnstile',
                 'data-sitekey'  => Injector::inst()->convertServiceProperty($this->config()->site_key),
                 'data-theme' => $this->_theme,
             ]

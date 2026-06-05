@@ -28,11 +28,26 @@ WebbuildersGroup\Turnstile\Forms\TurnstileField:
   secret_key: '`TURNSTILE_SECRET_KEY`' #Your secret key (required)
   verify_ssl: true #Allows you to disable php-curl's SSL peer verification by setting this to false (optional, defaults to true)
   default_theme: "light" #Default theme color (optional, light, dark or auto, defaults to light)
-  js_onload_callback: null #Onload callback to be called when the JS for Turnstile is loaded
+  render_mode: null #Set to "explicit" for manual rendering via turnstile.render() (optional, defaults to null for implicit)
+  js_onload_callback: null #Onload callback to be called when the JS for Turnstile is loaded (optional)
   proxy_server: "`SS_OUTBOUND_PROXY_SERVER`" #Your proxy server address (optional)
   proxy_port: "`SS_OUTBOUND_PROXY_PORT`" #Your proxy server address port (optional)
   proxy_auth: "`SS_OUTBOUND_PROXY_AUTH`" #Your proxy server authentication information (optional)
 ```
+
+## Explicit Rendering Mode
+
+By default, Turnstile uses implicit rendering — widgets are automatically rendered on any element with the `cf-turnstile` class. If you need manual control over when and how widgets render (e.g. to gate submit buttons or render widgets in dynamically loaded forms), set `render_mode` to `"explicit"`:
+
+```yml
+WebbuildersGroup\Turnstile\Forms\TurnstileField:
+  render_mode: 'explicit'
+  js_onload_callback: 'onTurnstileLoad'
+```
+
+In explicit mode, the widget element uses the class `js-turnstile` instead of `cf-turnstile`, preventing Cloudflare from auto-rendering. You must provide your own JavaScript that calls `turnstile.render()` on each widget element. The `js_onload_callback` function will be called by the Turnstile API once it is ready.
+
+See [Cloudflare's documentation on explicit rendering](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/#explicitly-render-the-turnstile-widget) for details.
 
 ## Adding field labels
 
